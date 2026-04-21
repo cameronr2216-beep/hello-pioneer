@@ -4,12 +4,25 @@ export default async function handler(req, res) {
   }
 
   const { type, data } = req.body;
+  const id = data?.email_id ?? 'unknown';
+  const ts = data?.created_at ?? new Date().toISOString();
 
-  console.log('Resend webhook received:', {
-    event_type: type,
-    email_id:   data?.email_id,
-    timestamp:  data?.created_at,
-  });
+  switch (type) {
+    case 'email.delivered':
+      console.log(`[delivered] email ${id} delivered at ${ts}`);
+      break;
+    case 'email.opened':
+      console.log(`[opened]    email ${id} opened at ${ts}`);
+      break;
+    case 'email.clicked':
+      console.log(`[clicked]   email ${id} link clicked at ${ts} — url: ${data?.click?.link ?? 'unknown'}`);
+      break;
+    case 'email.bounced':
+      console.log(`[bounced]   email ${id} bounced at ${ts} — reason: ${data?.bounce?.message ?? 'unknown'}`);
+      break;
+    default:
+      console.log(`[unknown]   event type "${type}" received for email ${id} at ${ts}`);
+  }
 
   return res.status(200).json({ received: true });
 }
